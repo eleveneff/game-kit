@@ -19,3 +19,22 @@ Never rewrite common code per game or mini-game. Improve the kit first, log it i
 8. props/scene/interior helpers
 
 Seeded from the RPG mini-game kit v1 (lib, feel, sfx, runner) and Captain's CAKit port. The global is `GameKit`, with `CAKit` kept as an alias.
+
+## 0.1.0 (Captain v8)
+
+One file, no build: [game-kit.js](game-kit.js). Load it from GitHub Pages, and keep a copy in the game for offline tests.
+
+```html
+<script src="https://eleveneff.github.io/game-kit/game-kit.js"></script>
+```
+
+| Piece | Call |
+|---|---|
+| Material cache | `GameKit.installMat(game)` then `game.mat(color, opts)` |
+| disposeGroup | `GameKit.disposeGroup(group)` |
+| Canvas texture cache | `GameKit.canvasTex(game, key, w, h, draw)` |
+| Contact shadow | `GameKit.contactShadow(game)` |
+| Fog crossfade | `GameKit.fogFade(fog, from, to, seconds)` then `fade.tick(dt)` |
+| Wind sway | `GameKit.wind.attach(material)` and `GameKit.wind.tick(dt, paused)` |
+
+MIT. See LICENSE.
