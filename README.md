@@ -38,3 +38,9 @@ One file, no build: [game-kit.js](game-kit.js). Load it from GitHub Pages, and k
 | Wind sway | `GameKit.wind.attach(material)` and `GameKit.wind.tick(dt, paused)` |
 
 MIT. See LICENSE.
+
+## minigame/ (ES modules, 0.2.0)
+Plain ES modules for three.js mini-games. The page's import map must map `three`. Moved from American Beginnings RPG v4.1.0.
+- `minigame/feel.js`: makeFeel, chasePose (minY), turnRoll, chaseCam, rubber. No dependencies.
+- `minigame/ride.js`: makeSpring, makeSpeedLines, makeSpray, swellRoll, makeRipples. Needs a kit with `basic(opts)` and `puff(pos, colour, n, opts)`.
+Games vendor a read-only copy (ABRPG: `shared/game-kit/` with VERSION + HASHES). Test: `THREE_PATH=<three.module.js> node --import ./tests/three-hook.mjs tests/minigame.test.mjs`.

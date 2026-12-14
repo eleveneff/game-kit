@@ -1,4 +1,11 @@
 # Changelog
+## 0.2.0 (2026-12-14)
+- New ES-module folder minigame/ (plain files, import 'three' through the page's import map, no build), moved from American Beginnings RPG v4.1.0 (its mini-game kit v1.2):
+  - minigame/feel.js: makeFeel (input buffer, coyote, hit-stop, shake), chasePose (now with minY, a camera floor over water), turnRoll, chaseCam, bounded rubber-band.
+  - minigame/ride.js: makeSpring (damped roll/pitch), makeSpeedLines (pooled streaks, hidden below 60% speed), makeSpray, swellRoll, makeRipples (one pooled additive ring InstancedMesh).
+- tests/minigame.test.mjs (node --import ./tests/three-hook.mjs tests/minigame.test.mjs; THREE_PATH points at a three.js ESM file).
+- game-kit.js (the UMD Captain helpers) is unchanged.
+
 ## 0.1.0 (2026-12-13)
 - First real modules, extracted from Captain Adventure v8: material cache, disposeGroup, canvas texture cache, contact-shadow blob, fog crossfade, and the wind-sway shader chunk. One UMD file, no build.
 
