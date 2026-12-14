@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.0 (2026-12-14)
+- scene/sky-env.js: makeSkyEnv builds one shared procedural PMREM (intensity 0.30). applySkyEnv disposes the previous scene.environment on swap and walks material arrays when the scene has no environmentIntensity. resetSkyEnv drops the shared target. Tests cover share-once, the swap dispose, the 0.30 default, and a material array.
+
 ## 0.3.0 (2026-12-14)
 - minigame/clutter.js: vc, P, M (vertex-coloured toon prop helpers), scatter (instanced ground clutter, one draw call, unused slots parked at y=-100), tuftGeo, rockGeo. Moved from American Beginnings RPG v4.1.0 world/minigames/lib.js (its kit.clutter is now a one-line wrapper over scatter).
 - scene/inst-jitter.js: jitterInst (deterministic +-6% brightness per instance). Moved from ABRPG world/inst-jitter.js.

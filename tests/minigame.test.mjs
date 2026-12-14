@@ -5,6 +5,7 @@ import * as F from '../minigame/feel.js';
 import * as R from '../minigame/ride.js';
 import * as C from '../minigame/clutter.js';
 import { jitterInst } from '../scene/inst-jitter.js';
+import { makeSkyEnv, applySkyEnv, resetSkyEnv } from '../scene/sky-env.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ok - ' + m); };
 // feel
 const p = F.chasePose({ x: 2, y: 0.1, speed: 5, top: 10, behind: 7, height: 3, minY: 4 });
@@ -39,4 +40,39 @@ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 50); jitterInst
 const im2 = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 50); jitterInst(im2); im2.getColorAt(17, cc); const c17 = cc.r; im.getColorAt(17, cc);
 ok(lo >= 0.94 - 1e-6 && hi <= 1.06 + 1e-6 && hi - lo > 0.05 && c17 === cc.r, 'jitterInst: +-6% per instance, deterministic by index');
 ok(jitterInst(null) === null && jitterInst(grp) === grp, 'jitterInst: ignores non-instanced input');
+// sky env
+if (typeof document === "undefined") {
+  globalThis.document = { createElement() {
+    return { width: 256, height: 128, getContext() {
+      const g = { fillStyle: "", fillRect() {}, createLinearGradient() { return { addColorStop() {} }; }, createRadialGradient() { return { addColorStop() {} }; } };
+      return g;
+    } };
+  } };
+}
+resetSkyEnv();
+let pmremBuilds = 0;
+const SkyTHREE = Object.assign({}, THREE, {
+  PMREMGenerator: class {
+    compileEquirectangularShader() {}
+    fromScene() { pmremBuilds++; return { texture: new THREE.Texture(), dispose() {} }; }
+    dispose() {}
+  }
+});
+const skyA = makeSkyEnv(SkyTHREE, {}, { intensity: 0.30 });
+const skyB = makeSkyEnv(SkyTHREE, {}, {});
+ok(pmremBuilds === 1 && skyA.envMap === skyB.envMap && skyA.intensity === 0.30 && skyB.intensity === 0.30, 'makeSkyEnv: one shared PMREM, intensity 0.30');
+const skyScene = new THREE.Scene();
+const oldEnv = new THREE.Texture();
+let disposedPrev = 0;
+oldEnv.dispose = () => { disposedPrev++; };
+skyScene.environment = oldEnv;
+skyA.apply(skyScene);
+ok(disposedPrev === 1 && skyScene.environment === skyA.envMap && skyScene.environmentIntensity === 0.30, 'applySkyEnv: disposes the previous environment and sets 0.30');
+skyA.apply(skyScene);
+ok(disposedPrev === 1 && skyScene.environment === skyA.envMap, 'applySkyEnv: does not dispose the shared map on a repeat apply');
+const matA = { envMapIntensity: 1 }, matB = { envMapIntensity: 2 };
+const bare = { environment: null, traverse(fn) { fn({ isMesh: true, material: [matA, matB] }); } };
+applySkyEnv(bare, skyA.envMap, 0.30);
+ok(bare.environment === skyA.envMap && matA.envMapIntensity === 0.30 && matB.envMapIntensity === 0.30, 'applySkyEnv: material arrays get intensity when the scene has no environmentIntensity');
+resetSkyEnv();
 console.log('PASSED ' + n);
