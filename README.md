@@ -45,4 +45,5 @@ Plain ES modules for three.js mini-games. The page's import map must map `three`
 - `minigame/ride.js`: makeSpring, makeSpeedLines, makeSpray, swellRoll, makeRipples. Needs a kit with `basic(opts)` and `puff(pos, colour, n, opts)`.
 - `minigame/clutter.js`: vc, P, M, scatter(parent, material, opts), tuftGeo, rockGeo. Needs 'three' and 'three/addons/BufferGeometryUtils.js'. No clutter in runner or water games.
 - `scene/inst-jitter.js`: jitterInst(instancedMesh, amp = 0.06).
+- `scene/sky-env.js` (0.4.0): makeSkyEnv(THREE, renderer, opts) builds one shared PMREM. apply(scene) sets scene.environment at intensity 0.30, disposes the previous environment, and sets envMapIntensity on material arrays when the scene has no environmentIntensity. Pass the page's THREE. resetSkyEnv() drops the shared target.
 Games vendor a read-only copy (ABRPG: `shared/game-kit/` with VERSION + HASHES). Test: `THREE_PATH=<three.module.js> node --import ./tests/three-hook.mjs tests/minigame.test.mjs`.
