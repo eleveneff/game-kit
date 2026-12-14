@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import * as F from '../minigame/feel.js';
 import * as R from '../minigame/ride.js';
+import * as C from '../minigame/clutter.js';
+import { jitterInst } from '../scene/inst-jitter.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ok - ' + m); };
 // feel
 const p = F.chasePose({ x: 2, y: 0.1, speed: 5, top: 10, behind: 7, height: 3, minY: 4 });
@@ -23,4 +25,18 @@ ok(pos.y === 0 && pos.x === 4, 'makeRipples: the oldest ring is reused when the 
 rp.step(1.0); rp.step(0.1); rp.mesh.getMatrixAt(0, m4); pos.setFromMatrixPosition(m4); ok(pos.y === -100, 'makeRipples: spent rings park at y=-100 (never scaled to 0)');
 const sl = R.makeSpeedLines(kit, root, { n: 8 }); sl.update(0, 0, 0, 0.5, 1); ok(!sl.mesh.visible, 'makeSpeedLines: hidden below 60% speed'); sl.update(0, 0, 0, 1, 1); ok(sl.mesh.visible && sl.mesh.material.opacity > 0, 'makeSpeedLines: shown at top speed');
 const sp = R.makeSpray(kit, { gap: 0.05 }); sp.step(0.02, 0, 0, 0, 5); sp.step(0.04, 0, 0, 0, 5); sp.step(0.1, 0, 0, 0, 0.5); ok(puffs.length === 1, 'makeSpray: one burst per gap, none when slow');
+// clutter
+const tg = C.tuftGeo(); ok(tg.attributes.color && !tg.index && tg.attributes.position.count / 3 <= 45, 'tuftGeo: one merged vertex-coloured geometry, ~40 triangles');
+const rg = C.rockGeo(0.6); rg.computeBoundingBox(); ok(rg.attributes.color && rg.boundingBox.min.y >= -0.6 * 0.25 - 1e-6, 'rockGeo: vertex-coloured and flat-bottomed');
+let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const cm = C.scatter(grp, mat, { geo: tg, n: 20, box: [-5, 5, -5, 5], rnd, ok: x => x > 0, y: (x, z) => 2 });
+ok(grp.children.length === 1 && cm.isInstancedMesh && cm.count === 20 && cm.userData.noMerge, 'scatter: one InstancedMesh per call, kept out of merges');
+let placed = 0, parked = 0, okSide = true; for (let i = 0; i < 20; i++) { cm.getMatrixAt(i, m4); pos.setFromMatrixPosition(m4); if (pos.y === -100) parked++; else { placed++; okSide = okSide && pos.x > 0 && pos.y === 2; } }
+ok(placed + parked === 20 && placed > 10 && okSide, 'scatter: honours ok(x, z) and y(x, z); unused slots park at y=-100');
+const cm2 = C.scatter(new THREE.Group(), mat, { geo: tg, n: 5, ok: () => false }); cm2.getMatrixAt(0, m4); pos.setFromMatrixPosition(m4); ok(pos.y === -100, 'scatter: nothing allowed means every slot parked, never scaled to 0');
+// scene/inst-jitter
+const im = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 50); jitterInst(im); const cc = new THREE.Color(); let lo = 9, hi = 0; for (let i = 0; i < 50; i++) { im.getColorAt(i, cc); lo = Math.min(lo, cc.r); hi = Math.max(hi, cc.r); }
+const im2 = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 50); jitterInst(im2); im2.getColorAt(17, cc); const c17 = cc.r; im.getColorAt(17, cc);
+ok(lo >= 0.94 - 1e-6 && hi <= 1.06 + 1e-6 && hi - lo > 0.05 && c17 === cc.r, 'jitterInst: +-6% per instance, deterministic by index');
+ok(jitterInst(null) === null && jitterInst(grp) === grp, 'jitterInst: ignores non-instanced input');
 console.log('PASSED ' + n);

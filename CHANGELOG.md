@@ -1,4 +1,8 @@
 # Changelog
+## 0.3.0 (2026-12-14)
+- minigame/clutter.js: vc, P, M (vertex-coloured toon prop helpers), scatter (instanced ground clutter, one draw call, unused slots parked at y=-100), tuftGeo, rockGeo. Moved from American Beginnings RPG v4.1.0 world/minigames/lib.js (its kit.clutter is now a one-line wrapper over scatter).
+- scene/inst-jitter.js: jitterInst (deterministic +-6% brightness per instance). Moved from ABRPG world/inst-jitter.js.
+- tests/three-hook.mjs also maps 'three/addons/...' (THREE_ADDONS, default: the folder of THREE_PATH). tests/minigame.test.mjs covers both (21 checks).
 ## 0.2.0 (2026-12-14)
 - New ES-module folder minigame/ (plain files, import 'three' through the page's import map, no build), moved from American Beginnings RPG v4.1.0 (its mini-game kit v1.2):
   - minigame/feel.js: makeFeel (input buffer, coyote, hit-stop, shake), chasePose (now with minY, a camera floor over water), turnRoll, chaseCam, bounded rubber-band.
